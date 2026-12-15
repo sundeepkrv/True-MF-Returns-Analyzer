@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">Your Mutual Fund Portfolio, Clearly Explained</span>
+	<h1>Discover Your Mutual Fund Portfolio's True Returns</h1>
+	<p class="muted">Upload your detailed Consolidated Account Statement (CAS) to review investment cash flows, scheme-level performance, true returns and XIRR.</p>
+</section>
+<div class="card form-card">
+	<p class="muted">Enter your details and upload your password-protected detailed CAS pdf received from CAMS+KFinTech.</p>
+	<p class="muted">For getting detailed CAS pdf from CAMS+KFinTech, <a href="https://www.camsonline.com/Investors/Statements/Consolidated-Account-Statement" target="_blank" rel="noopener noreferrer">click here</a>. Choose <strong>Detailed (including transaction listing)</strong> and then <strong>With zero balance folios</strong>. This shall give you all transactions both financial and non-financial.</p>
+	<form method="post" action="{{url_for('upload')}}" enctype="multipart/form-data">
+		<div class="form-grid">
+			<div><label for="name">Name <span aria-hidden="true">*</span></label><input id="name" name="name" maxlength="120" autocomplete="name" required></div>
+			<div><label for="email">Email <span aria-hidden="true">*</span></label><input id="email" type="email" name="email" maxlength="250" autocomplete="email" required></div>
+		</div>
+		<div class="form-grid">
+			<div><label for="cas_file">Detailed CAMS KFintech CAS PDF <span aria-hidden="true">*</span></label><input id="cas_file" name="cas_file" type="file" accept="application/pdf,.pdf" required></div>
+			<div><label for="password">CAS PDF Password <span aria-hidden="true">*</span></label><input id="password" name="password" type="password" autocomplete="off" required></div>
+		</div>
+		<p class="muted" style="font-size:12px">Your CAS password is used only to open the PDF and is not stored.</p>
+		<div class="actions"><button class="primary" id="submit" type="submit">Show My Portfolio True Returns ➡️</button></div>
+	</form>
+</div>
+<aside class="notice">
+	<p><strong>Important Disclaimer:</strong> Results are estimates based solely on transactions and valuations available in your uploaded Detailed CAS. XIRR is a money-weighted return, not a guaranteed or predicted return. Missing transactions, incorrect statement data, corporate actions, taxes, fees and the valuation date may affect accuracy. This tool does not provide investment, tax or financial advice. Verify figures against your official statements before making decisions.</p>
+</aside>
+{% endblock %}

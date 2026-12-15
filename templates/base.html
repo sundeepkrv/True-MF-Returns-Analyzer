@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<title>{% block title %}True MF Returns Analyzer{% endblock %}</title>
+		<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
+		<style>
+			:root { color-scheme: light; --navy: #10213d; --blue: #2563eb; --cyan: #16b6ad; --ink: #17263f; --muted: #64748b; --border: #e1e8f1; --bg: #f3f6fb; --card: #fff; --soft: #eff5ff; }
+			* { box-sizing: border-box; }
+			body { margin: 0; font: 15px/1.55 system-ui, -apple-system, Segoe UI, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+			.site-header { background: linear-gradient(112deg, #0e2344, #163e70 72%, #155a78); color: white; box-shadow: 0 3px 18px #132e5426; position: sticky; top: 0; }
+			.header-inner { max-width: 1600px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 20px; }
+			.brand { display: flex; align-items: center;gap: 12px;text-decoration: none; color: white; }
+			.brand-mark { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: #ffffff24; border: 1px solid #ffffff35; font-weight: 800; font-size: 18px; }
+			.brand-name { display: block; font-size: 20px; font-weight: 800; }
+			.brand-sub { display: block; color: #d1e4fa; font-size: 14px; }
+			main { max-width: 1600px; margin: 30px auto; padding: 0 20px; }
+			.page-intro { margin: 0 0 20px; }
+			.eyebrow { color: #1766ae; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+			.greet { color: #ff4500; }
+			h1 { font-size: clamp(25px, 3vw, 34px); line-height: 1.18; margin: 7px 0; }
+			h2 { font-size: 20px; margin: 0 0 8px; }
+			h3 { margin: 0 0 5px; font-size: 16px; }
+			.muted { color: var(--muted) }
+			.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: 0 8px 28px #19365b0a; }
+			.form-card { max-width: 100%; }
+			.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+			label { display: block; font-weight: 650; margin: 16px 0 6px; }
+			input, select { width: 100%; padding: 10px; border: 1px solid #cbd6e4; border-radius: 10px; font: inherit; background: #fff; color: var(--ink); }
+			input:focus, select:focus { outline: 2px solid #93c5fd; outline-offset: 1px; border-color: var(--blue); }
+			input[type=file] { padding: 10px; }
+			.button, button.primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--blue); color: white; border: 0; border-radius: 10px; padding: 12px 19px; font: inherit; font-weight: 750; text-decoration: none; cursor: pointer; box-shadow: 0 3px 10px #2563eb2a; }
+			.button:hover, button.primary:hover { background: #1d4ed8; }
+			.button:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #f9b84b; outline-offset: 3px; }
+			.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 22px 0 8px; }
+			.text-link { color: #1e60ae; font-weight: 650; text-decoration: none; }
+			.text-link:hover { color: #ff4500; }
+			.error { background: #fff1f1; border: 1px solid #ffcaca; padding: 12px; border-radius: 10px; color: #a21d2a; }
+			.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin: 20px 0; }
+			.metric { background: linear-gradient(145deg, #f1f6ff, #fbfdff); border: 1px solid #dce8fb; border-radius: 12px; padding: 16px; min-width: 0; }
+			.metric span { font-size: 12px; font-weight: 650; color: #536680; }
+			.metric b { display: block; font-size: clamp(18px, 2vw, 23px); margin-top: 7px; overflow-wrap: anywhere; }
+			.tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin: 25px 0 19px; padding-bottom: 10px; }
+			.tab { border: 1px solid #d9e4f3; background: #f5f8fd; color: #28486e; border-radius: 9px; padding: 10px 14px; font: inherit; font-weight: 650; cursor: pointer; }
+			.tab[aria-selected=true] { background: #1c5db4; border-color: #1c5db4; color: white; }
+			.panel[hidden] { display: none; }
+			.table-tools { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
+			.search-group { flex: 1; min-width: 200px; max-width: 400px; }
+			.search-group label, .page-size label { font-size: 14px; margin: 0; white-space: nowrap; font-weight: 500; }
+			.search-group, .page-size { display: flex; align-items: center; gap: 8px; }
+			.search-group input, .page-size select { height: 36px; padding: 6px 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+			.table-wrap { overflow: auto; max-height: 65vh; border: 1px solid var(--border); border-radius: 11px; }
+			table { border-collapse: collapse; width: 100%; font-size: 12px; }
+			th, td { padding: 10px 12px; border-bottom: 1px solid #e8edf4; text-align: left; white-space: nowrap; }
+			th { background: #eaf2fc; position: sticky; top: 0; z-index: 1; color: #28476d; }
+			th button { border: 0; background: none; color: inherit; font: inherit; font-weight: 750; cursor: pointer; white-space: nowrap; padding: 2px 3px; text-align: left; }
+			th button:hover { text-decoration: underline; }
+			th button:focus-visible { outline: 2px solid #2563eb; }
+			tr:nth-child(even) { background: #fafcff; }
+			tbody tr:hover { background: #edf6ff; }
+			.table-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+			.pager { display: flex; gap: 8px; align-items: center; }
+			.pager button { border: 1px solid #cbd7e7; background: #fff; border-radius: 8px; padding: 7px 12px; cursor: pointer; color: #224e83; font-weight: 700; }
+			.pager button:disabled { opacity: .4; cursor: not-allowed; }
+			.notice { border: 1px solid #d8e5f5; background: #f6f9fe; border-radius: 18px; padding: 20px; margin-top: 20px; font-size: 12px; color: #4a5e77; }
+			.notice strong { color: #29466b; }
+			.site-footer { max-width: 1600px; margin: 20px auto; padding: 0 20px; color: #75869c; font-size: 12px; text-align: center; }
+			.no-results { text-align: center; color: var(--muted); padding: 20px; }
+			@media(max-width:640px) {
+				.header-inner { padding: 16px; }
+				main { padding: 0 14px; margin-top: 22px; }
+				.card { padding: 18px; }
+				.form-grid { grid-template-columns: 1fr; }
+				.tab { font-size: 12px; padding: 8px; }
+				.table-footer { align-items: flex-start; }
+			}
+			@media(prefers-color-scheme:dark) {
+				:root { color-scheme: dark;--ink: #e6eefb; --muted: #9fb0c8; --border: #31425d; --bg: #101a2b; --card: #1a2940; --soft: #1f3555; }
+				.eyebrow { color: #81b6ff; }
+				input, select { background: #15243a; color: #e6eefb; border-color: #536783; }
+				.metric { background: #203551; border-color: #3b5273; }
+				.metric span { color: #b6c9e1; }
+				.tab { background: #253b58; color: #e1eaff; border-color: #4a6487; }
+				.table-wrap { border-color: #405574; }
+				th { background: #284364; color: #e5f0ff; }
+				th, td { border-bottom-color: #3c506d; }
+				tr:nth-child(even) { background: #1e304a; }
+				tbody tr:hover { background: #294667; }
+				.notice { background: #1e304a; border-color: #3a567a; color: #c4d3e8; }
+				.notice strong { color: #e6f1ff; }
+				.pager button { background: #253b58; border-color: #506684; color: #e1eaff; }
+				.site-footer { color: #a5b6cb }
+			}
+		</style>
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="header-inner"><a class="brand" href="{{url_for('index')}}"><span class="brand-mark">🚀</span><span><span class="brand-name">True MF Returns Analyzer</span><span class="brand-sub">CAS Based MF Portfolio Performance Analytics</span></span></a></div>
+		</header>
+		<main>{% for category,message in get_flashed_messages(with_categories=true) %}<p class="{{category}}" role="alert">{{message}}</p>{% endfor %}{% block content %}{% endblock %}</main>
+		<footer class="site-footer">© True MF Returns Analyzer by <a href="https://github.com/sundeepkrv" target="_blank" rel="noopener noreferrer">sundeepkrv</a>. For Personal Analysis and Informational Purpose Only. No Ownership for Disputes.</footer>
+	</body>
+</html>

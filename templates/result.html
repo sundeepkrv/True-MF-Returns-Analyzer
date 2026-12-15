@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-intro">
+	<span class="eyebrow">Analysis Completed, <strong class="greet">{{greet}}</strong></span>
+	<h1>Your Mutual Fund Portfolio's True Returns Analysis</h1>
+	<p class="muted"><strong>Statement Period: {{summary.period}} :: {{summary.schemes}} schemes :: {{summary.transactions}} transactions</strong></p>
+</section>
+<div class="card">
+	<h2>Portfolio Overview</h2>
+	<div class="grid">
+		{% for label,key,suffix in [('Gross Purchases','purchases','₹'),('Gross Redemptions','redemptions','₹'),('Net Invested Capital','net_capital','₹'),('Current Portfolio Value','current_value','₹'),('True Profit','profit','₹'),('Annualized XIRR','xirr','%'),('Cumulative Return','cumulative_return','%')] %}
+		<div class="metric">
+			<span>{{label}}</span>
+			<b>{% if summary[key] is none %}N/A{% elif suffix == '₹' %}₹ {{'{:,.0f}'.format(summary[key])}}{% else %}{{'{:,.2f}'.format(summary[key])}}%{% endif %}</b>
+		</div>
+		{% endfor %}
+	</div>
+	<div class="actions"><a class="button" href="{{url_for('download',report_id=report.id)}}">📜 Download Excel Report</a><a class="text-link" href="{{url_for('index')}}">Analyze Another CAS ➡️</a></div>
+</div>
+<div class="card" style="margin-top:20px">
+	<h2>Detailed Portfolio Report</h2>
+	<div class="tabs" role="tablist" aria-label="Report worksheets">
+		{% for sheet in sheets %}
+		<button type="button" class="tab" id="tab-{{loop.index0}}" role="tab" aria-controls="panel-{{loop.index0}}" aria-selected="{{'true' if loop.first else 'false'}}" tabindex="{{'0' if loop.first else '-1'}}" data-index="{{loop.index0}}">{{sheet.title}}</button>
+		{% endfor %}
+	</div>
+		{% for sheet in sheets %}
+		<section class="panel" id="panel-{{loop.index0}}" role="tabpanel" aria-labelledby="tab-{{loop.index0}}" {% if not loop.first %}hidden{% endif %} data-table-panel>
+		<h3>{{sheet.heading}}</h3>
+		<div class="table-tools">
+			<div class="search-group">
+				<label for="search-{{loop.index0}}">Search</label>
+				<input id="search-{{loop.index0}}" type="search" placeholder="Enter keyword to search ..." data-search>
+			</div>
+			<div class="page-size">
+				<label for="size-{{loop.index0}}">Rows</label>
+				<select id="size-{{loop.index0}}" data-page-size>
+					<option value="10" >10</option>
+					<option value="25" selected>25</option>
+					<option value="50">50</option>
+					<option value="100">100</option>
+				</select>
+			</div>
+		</div>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						{% for head in sheet.headers %}
+						<th scope="col" aria-sort="none"><button type="button" data-sort="{{loop.index0}}" aria-label="Sort by {{head}}">{{head}} <span aria-hidden="true" data-sort-icon>↕️</span></button></th>
+						{% endfor %}
+					</tr>
+				</thead>
+				<tbody data-body></tbody>
+			</table>
+		</div>
+		<div class="table-footer"><span class="muted" data-status aria-live="polite"></span>
+			<div class="pager"><button type="button" data-prev>Prev</button><span data-page-label aria-live="polite"></span><button type="button" data-next>Next </button></div>
+		</div>
+		<script type="application/json" id="sheet-data-{{loop.index0}}">{{sheet.rows | tojson}}</script>
+	</section>{% endfor %}
+</div>
+<aside class="notice">
+	<p><strong>Important Disclaimer:</strong> Results are estimates based solely on transactions and valuations available in your uploaded Detailed CAS. XIRR is a money-weighted return, not a guaranteed or predicted return. Missing transactions, incorrect statement data, corporate actions, taxes, fees and the valuation date may affect accuracy. This tool does not provide investment, tax or financial advice. Verify figures against your official statements before making decisions.</p>
+</aside>
+<script>
+	(function() {
+		'use strict';
+		const root = document.querySelector('main');
+		const tabs = [...root.querySelectorAll('[role="tab"]')];
+		const panels = [...root.querySelectorAll('[data-table-panel]')];
+		function activate(i) {
+			tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1 });
+			panels.forEach((p, n) => p.hidden = n !== i)
+		}
+		tabs.forEach((t, i) => {
+			t.addEventListener('click', () => activate(i));
+			t.addEventListener('keydown', e => {
+				if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+					e.preventDefault();
+					const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+					activate(n);
+					tabs[n].focus()
+				}
+			})
+		});
+		function numeric(s) {
+			const clean = String(s).trim().replace(/[₹,%\s]/g, '').replace(/,/g, '');
+			if (!clean || !/^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(clean)) return null;
+			const v = Number(clean);
+			return Number.isFinite(v) ? v : null
+		}
+		function compare(a, b) {
+			const x = numeric(a), y = numeric(b);
+			if (x !== null && y !== null) return x - y;
+			const da = Date.parse(a), db = Date.parse(b);
+			if (/^\d{4}-\d\d-\d\d/.test(a) && /^\d{4}-\d\d-\d\d/.test(b) && Number.isFinite(da) && Number.isFinite(db)) return da - db;
+			return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+		}
+		panels.forEach((panel, i) => {
+			const rows = JSON.parse(document.getElementById('sheet-data-' + i).textContent);
+			const body = panel.querySelector('[data-body]');
+			const search = panel.querySelector('[data-search]');
+			const size = panel.querySelector('[data-page-size]');
+			const status = panel.querySelector('[data-status]');
+			const pageLabel = panel.querySelector('[data-page-label]');
+			const prev = panel.querySelector('[data-prev]');
+			const next = panel.querySelector('[data-next]');
+			const heads = [...panel.querySelectorAll('th')];
+			let page = 0, col = -1, dir = 1;
+			function render() {
+				const q = search.value.trim().toLocaleLowerCase();
+				let filtered = rows.filter(row => !q || row.some(v => String(v ?? '').toLocaleLowerCase().includes(q)));
+				if (col >= 0) filtered = filtered.slice().sort((a, b) => dir * compare(a[col] ?? '', b[col] ?? ''));
+				const per = Number(size.value) || 25;
+				const pages = Math.max(1, Math.ceil(filtered.length / per));
+				page = Math.min(Math.max(0, page), pages - 1);
+				const start = page * per;
+				body.replaceChildren();
+				const frag = document.createDocumentFragment();
+				filtered.slice(start, start + per).forEach(row => {
+					const tr = document.createElement('tr');
+					row.forEach(v => { const td = document.createElement('td'); td.textContent = String(v ?? ''); tr.appendChild(td) });
+					frag.appendChild(tr)
+				});
+				if (!filtered.length) {
+					const tr = document.createElement('tr');
+					const td = document.createElement('td');
+					td.colSpan = heads.length;
+					td.className = 'no-results';
+					td.textContent = 'No matching records found.';
+					tr.appendChild(td);
+					frag.appendChild(tr)
+				}
+				body.appendChild(frag);
+				status.textContent = filtered.length ? `Showing ${start+1} – ${Math.min(start+per,filtered.length)} of ${filtered.length} rows` : 'Showing 0 rows';
+				pageLabel.textContent = `Page ${page+1} of ${pages}`;
+				prev.disabled = page === 0;
+				next.disabled = page >= pages - 1;
+				heads.forEach((th, n) => {
+					th.setAttribute('aria-sort', n === col ? (dir === 1 ? 'ascending' : 'descending') : 'none');
+					th.querySelector('[data-sort-icon]').textContent = n === col ? (dir === 1 ? '▲' : '▼') : '↕'
+				})
+			}
+			search.addEventListener('input', () => { page = 0; render() });
+			size.addEventListener('change', () => { page = 0; render() });
+			heads.forEach((th, n) => th.querySelector('button').addEventListener('click', () => { if (col === n) dir = -dir; else { col = n; dir = 1 } page = 0; render() }));
+			prev.addEventListener('click', () => { if (page > 0) { page--; render() } });
+			next.addEventListener('click', () => { page++; render() });
+			render()
+		})
+	})();
+</script>
+{% endblock %}
