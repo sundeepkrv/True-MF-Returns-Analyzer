@@ -15,13 +15,7 @@
 		</div>
 		{% endfor %}
 	</div>
-	<p><strong>Gross Purchases: </strong>Total amount invested in mutual funds through purchases and additional investments during the statement period, without deducting withdrawals.</p>
-	<p><strong>Gross Redemptions: </strong>Total amount received from selling or redeeming mutual fund units during the statement period.</p>
-	<p><strong>Net Invested Capital: </strong>Represents the money actually you have put into investments from your bank accounts.</p>
-	<p><strong>Current Portfolio Value: </strong>Total market value of your existing mutual fund holdings based on the latest NAV available in your CAS.</p>
-	<p><strong>True Profit: </strong>Your overall investment gain or loss, considering both current holding value and net invested capital.</p>
-	<p><storng>Annualized XIRR: </storng>Your annualized investment return, considering the amount and timing of every investment and withdrawal.</p>
-	<p><strong>Cumulative Return: </strong>Your total investment absolute gain or loss expressed as a percentage of the net capital invested.</p>
+	<p class="notice"><strong>Gross Purchases: </strong>Total amount invested in mutual funds through purchases and additional investments during the statement period, without deducting withdrawals.<br><strong>Gross Redemptions: </strong>Total amount received from selling or redeeming mutual fund units during the statement period.<br><strong>Net Invested Capital: </strong>Represents the money actually you have put into investments from your bank accounts.<br><strong>Current Portfolio Value: </strong>Total market value of your existing mutual fund holdings based on the latest NAV available in your CAS.<br><strong>True Profit: </strong>Your overall investment gain or loss, considering both current holding value and net invested capital.<br><strong>Annualized XIRR: </strong>Your annualized investment return, considering the amount and timing of every investment and withdrawal.<br><strong>Cumulative Return: </strong>Your total investment absolute gain or loss expressed as a percentage of the net capital invested.</p>
 	<div class="actions"><a class="button" href="{{url_for('download',report_id=report.id)}}">📜 Download Excel Report</a><a class="text-link" href="{{url_for('index')}}">Analyze Another CAS ➡️</a></div>
 </div>
 <div class="card" style="margin-top:20px">
